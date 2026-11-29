@@ -1,118 +1,509 @@
-const nav = [
-  ['home','HOME','HOME','HOME'],
-  ['atelier','ATELIER','ATELIER','ATELIER'],
-  ['brands','BRANDS','BRANDS','BRANDS'],
-  ['edit','EDITOR’S SELECTION','EDITOR’S SELECTION','EDITOR’S SELECTION'],
-  ['about','ABOUT','ABOUT','ABOUT'],
-  ['inquiry','INQUIRY','INQUIRY','INQUIRY']
+// Localized supplier and portfolio fields accept ko, ja, and en.
+const suppliers = [
+  {
+    "id": "gyeol",
+    "slug": "gyeol",
+    "name": "GYEOL STUDIO",
+    "supplierType": "hybrid",
+    "services": [
+      "wholesale",
+      "oem",
+      "odm"
+    ],
+    "materials": [
+      "silver"
+    ],
+    "productCategories": [
+      "rings",
+      "bracelets"
+    ],
+    "styles": [
+      "organic"
+    ],
+    "wholesaleMOQ": 10,
+    "productionMOQ": 2,
+    "leadTime": 28,
+    "sampleAvailability": true,
+    "reorderAvailability": null,
+    "images": [
+      "assets/jewel-1.jpg"
+    ],
+    "descriptions": {
+      "ko": "망치 자국을 살려 금속의 표면을 빚는 소량 제작 공방.",
+      "ja": "槌目を活かして金属の表情をつくる少量制作の工房。",
+      "en": "A small-batch workshop that builds metal surfaces around the marks of the hammer."
+    },
+    "locations": {
+      "ko": "서울 종로",
+      "ja": "ソウル・鍾路",
+      "en": "Jongno, Seoul"
+    },
+    "portfolio": [
+      {
+        "name": {
+          "ko": "결의 반지",
+          "ja": "槌目のリング",
+          "en": "Hammered Grain Ring"
+        },
+        "image": "assets/jewel-11.jpg"
+      }
+    ],
+    "verifiedAt": null,
+    "specSheetUrl": null,
+    "demo": true
+  },
+  {
+    "id": "mun",
+    "slug": "mun",
+    "name": "MUN FORGE",
+    "supplierType": "atelier",
+    "services": [
+      "oem"
+    ],
+    "materials": [
+      "silver"
+    ],
+    "productCategories": [
+      "rings",
+      "bracelets"
+    ],
+    "styles": [
+      "organic"
+    ],
+    "wholesaleMOQ": null,
+    "productionMOQ": 2,
+    "leadTime": 35,
+    "sampleAvailability": true,
+    "reorderAvailability": null,
+    "images": [
+      "assets/jewel-2.jpg"
+    ],
+    "descriptions": {
+      "ko": "단조와 산화 착색으로 어두운 색감의 은 장신구를 만듭니다.",
+      "ja": "鍛造といぶし加工で深い色合いの銀装身具を制作します。",
+      "en": "Forging and oxidation give this workshop’s silver pieces their dark finish."
+    },
+    "locations": {
+      "ko": "경기 수원",
+      "ja": "京畿道・水原",
+      "en": "Suwon, Gyeonggi"
+    },
+    "portfolio": [
+      {
+        "name": {
+          "ko": "현무암 링",
+          "ja": "玄武岩リング",
+          "en": "Basalt Ring"
+        },
+        "image": "assets/jewel-2.jpg"
+      }
+    ],
+    "verifiedAt": null,
+    "specSheetUrl": null,
+    "demo": true
+  },
+  {
+    "id": "cheong",
+    "slug": "cheong",
+    "name": "CHEONG ENAMEL",
+    "supplierType": "atelier",
+    "services": [
+      "oem",
+      "odm"
+    ],
+    "materials": [
+      "silver",
+      "other"
+    ],
+    "productCategories": [
+      "earrings",
+      "necklaces"
+    ],
+    "styles": [
+      "color"
+    ],
+    "wholesaleMOQ": null,
+    "productionMOQ": 4,
+    "leadTime": 42,
+    "sampleAvailability": null,
+    "reorderAvailability": null,
+    "images": [
+      "assets/jewel-3.jpg"
+    ],
+    "descriptions": {
+      "ko": "유리질 에나멜을 여러 번 구워 선명한 색을 완성합니다.",
+      "ja": "ガラス質の七宝釉薬を重ねて焼き、鮮やかな色を生み出します。",
+      "en": "Layers of vitreous enamel are kiln-fired to achieve saturated color."
+    },
+    "locations": {
+      "ko": "대구 중구",
+      "ja": "大邱・中区",
+      "en": "Jung-gu, Daegu"
+    },
+    "portfolio": [
+      {
+        "name": {
+          "ko": "청연 이어링",
+          "ja": "コバルト七宝のピアス",
+          "en": "Cobalt Enamel Earrings"
+        },
+        "image": "assets/jewel-3.jpg"
+      }
+    ],
+    "verifiedAt": null,
+    "specSheetUrl": null,
+    "demo": true
+  },
+  {
+    "id": "daram",
+    "slug": "daram",
+    "name": "DARAM OBJECTS",
+    "supplierType": "atelier",
+    "services": [
+      "oem"
+    ],
+    "materials": [
+      "silver",
+      "other"
+    ],
+    "productCategories": [
+      "necklaces",
+      "earrings"
+    ],
+    "styles": [
+      "color"
+    ],
+    "wholesaleMOQ": null,
+    "productionMOQ": 2,
+    "leadTime": 42,
+    "sampleAvailability": true,
+    "reorderAvailability": null,
+    "images": [
+      "assets/jewel-4.jpg"
+    ],
+    "descriptions": {
+      "ko": "옥을 손으로 연마하고 은으로 테를 둘러 자연스러운 색과 결을 살립니다.",
+      "ja": "手磨きした翡翠を銀の枠で包み、自然な色と模様を引き出します。",
+      "en": "Hand-polished jade is framed in silver to reveal its natural color and grain."
+    },
+    "locations": {
+      "ko": "전주 완산",
+      "ja": "全州・完山",
+      "en": "Wansan, Jeonju"
+    },
+    "portfolio": [
+      {
+        "name": {
+          "ko": "옅은 숲 펜던트",
+          "ja": "淡い森のペンダント",
+          "en": "Pale Forest Pendant"
+        },
+        "image": "assets/jewel-4.jpg"
+      }
+    ],
+    "verifiedAt": null,
+    "specSheetUrl": null,
+    "demo": true
+  },
+  {
+    "id": "sori",
+    "slug": "sori",
+    "name": "SORI METAL",
+    "supplierType": "atelier",
+    "services": [
+      "oem",
+      "odm"
+    ],
+    "materials": [
+      "14k"
+    ],
+    "productCategories": [
+      "rings",
+      "bracelets",
+      "necklaces"
+    ],
+    "styles": [
+      "minimal"
+    ],
+    "wholesaleMOQ": null,
+    "productionMOQ": 2,
+    "leadTime": 28,
+    "sampleAvailability": true,
+    "reorderAvailability": null,
+    "images": [
+      "assets/jewel-5.jpg"
+    ],
+    "descriptions": {
+      "ko": "가는 금선을 꼬아 가볍고 유연한 형태의 장신구를 제작합니다.",
+      "ja": "細い金線を撚り、軽やかでしなやかな形の装身具をつくります。",
+      "en": "Fine gold wire is twisted into light, fluid forms."
+    },
+    "locations": {
+      "ko": "부산 영도",
+      "ja": "釜山・影島",
+      "en": "Yeongdo, Busan"
+    },
+    "portfolio": [
+      {
+        "name": {
+          "ko": "흐름 링",
+          "ja": "フローリング",
+          "en": "Flow Ring"
+        },
+        "image": "assets/jewel-5.jpg"
+      }
+    ],
+    "verifiedAt": null,
+    "specSheetUrl": null,
+    "demo": true
+  },
+  {
+    "id": "eun",
+    "slug": "eun",
+    "name": "EUN FORM",
+    "supplierType": "hybrid",
+    "services": [
+      "wholesale",
+      "oem"
+    ],
+    "materials": [
+      "silver"
+    ],
+    "productCategories": [
+      "bracelets"
+    ],
+    "styles": [
+      "minimal"
+    ],
+    "wholesaleMOQ": 12,
+    "productionMOQ": 20,
+    "leadTime": 28,
+    "sampleAvailability": null,
+    "reorderAvailability": true,
+    "images": [
+      "assets/jewel-6.jpg"
+    ],
+    "descriptions": {
+      "ko": "건축적인 비례와 무광 표면을 탐구하는 실버 주얼리 브랜드.",
+      "ja": "建築的なプロポーションとマットな質感を探求するシルバージュエリーブランド。",
+      "en": "A silver jewelry label exploring architectural proportions and matte surfaces."
+    },
+    "locations": {
+      "ko": "서울 성동",
+      "ja": "ソウル・城東",
+      "en": "Seongdong, Seoul"
+    },
+    "portfolio": [
+      {
+        "name": {
+          "ko": "아치 커프",
+          "ja": "アークカフ",
+          "en": "Arc Cuff"
+        },
+        "image": "assets/jewel-6.jpg"
+      }
+    ],
+    "verifiedAt": null,
+    "specSheetUrl": null,
+    "demo": true
+  },
+  {
+    "id": "mulgyeol",
+    "slug": "mulgyeol",
+    "name": "MULGYEOL",
+    "supplierType": "brand",
+    "services": [
+      "wholesale"
+    ],
+    "materials": [
+      "silver",
+      "other"
+    ],
+    "productCategories": [
+      "earrings"
+    ],
+    "styles": [
+      "organic"
+    ],
+    "wholesaleMOQ": 10,
+    "productionMOQ": null,
+    "leadTime": 35,
+    "sampleAvailability": true,
+    "reorderAvailability": true,
+    "images": [
+      "assets/jewel-7.jpg"
+    ],
+    "descriptions": {
+      "ko": "담수진주가 지닌 서로 다른 형태를 그대로 드러냅니다.",
+      "ja": "一粒ずつ異なる淡水真珠の形をそのまま活かします。",
+      "en": "Freshwater pearls are selected for individually expressive shapes."
+    },
+    "locations": {
+      "ko": "제주 제주시",
+      "ja": "済州・済州市",
+      "en": "Jeju City"
+    },
+    "portfolio": [
+      {
+        "name": {
+          "ko": "잔물결 이어링",
+          "ja": "さざ波のパールピアス",
+          "en": "Ripple Pearl Earrings"
+        },
+        "image": "assets/jewel-7.jpg"
+      }
+    ],
+    "verifiedAt": null,
+    "specSheetUrl": null,
+    "demo": true
+  },
+  {
+    "id": "heuk",
+    "slug": "heuk",
+    "name": "HEUK EDITIONS",
+    "supplierType": "brand",
+    "services": [
+      "wholesale"
+    ],
+    "materials": [
+      "silver",
+      "other"
+    ],
+    "productCategories": [
+      "rings"
+    ],
+    "styles": [
+      "minimal"
+    ],
+    "wholesaleMOQ": 12,
+    "productionMOQ": null,
+    "leadTime": 35,
+    "sampleAvailability": true,
+    "reorderAvailability": true,
+    "images": [
+      "assets/jewel-8.jpg"
+    ],
+    "descriptions": {
+      "ko": "검은 원석과 은의 대비를 간결한 형태에 담습니다.",
+      "ja": "黒い天然石と銀のコントラストを端正な形に落とし込みます。",
+      "en": "Black gemstones and silver meet in spare, graphic shapes."
+    },
+    "locations": {
+      "ko": "광주 동구",
+      "ja": "光州・東区",
+      "en": "Dong-gu, Gwangju"
+    },
+    "portfolio": [
+      {
+        "name": {
+          "ko": "월식 시그넷",
+          "ja": "月食のシグネットリング",
+          "en": "Eclipse Signet"
+        },
+        "image": "assets/jewel-8.jpg"
+      }
+    ],
+    "verifiedAt": null,
+    "specSheetUrl": null,
+    "demo": true
+  },
+  {
+    "id": "noyul",
+    "slug": "noyul",
+    "name": "NOYUL",
+    "supplierType": "brand",
+    "services": [
+      "wholesale"
+    ],
+    "materials": [
+      "14k"
+    ],
+    "productCategories": [
+      "necklaces"
+    ],
+    "styles": [
+      "minimal"
+    ],
+    "wholesaleMOQ": 8,
+    "productionMOQ": null,
+    "leadTime": 28,
+    "sampleAvailability": null,
+    "reorderAvailability": true,
+    "images": [
+      "assets/jewel-9.jpg"
+    ],
+    "descriptions": {
+      "ko": "일상에서 여러 길이로 겹쳐 착용하기 좋은 골드 주얼리를 선보입니다.",
+      "ja": "長さの異なる重ね着けが楽しめる、温かみのあるゴールドジュエリー。",
+      "en": "Warm-toned gold jewelry designed to layer at different lengths."
+    },
+    "locations": {
+      "ko": "서울 용산",
+      "ja": "ソウル・龍山",
+      "en": "Yongsan, Seoul"
+    },
+    "portfolio": [
+      {
+        "name": {
+          "ko": "여운 네크리스",
+          "ja": "余韻のネックレス",
+          "en": "Afterglow Necklace"
+        },
+        "image": "assets/jewel-9.jpg"
+      }
+    ],
+    "verifiedAt": null,
+    "specSheetUrl": null,
+    "demo": true
+  },
+  {
+    "id": "boro",
+    "slug": "boro",
+    "name": "BORO STONES",
+    "supplierType": "brand",
+    "services": [
+      "wholesale"
+    ],
+    "materials": [
+      "silver",
+      "other"
+    ],
+    "productCategories": [
+      "earrings"
+    ],
+    "styles": [
+      "color"
+    ],
+    "wholesaleMOQ": 10,
+    "productionMOQ": null,
+    "leadTime": null,
+    "sampleAvailability": true,
+    "reorderAvailability": true,
+    "images": [
+      "assets/jewel-10.jpg"
+    ],
+    "descriptions": {
+      "ko": "크기와 빛깔이 다른 원석을 비대칭으로 배열합니다.",
+      "ja": "色と大きさの異なる天然石を左右非対称に配します。",
+      "en": "Gemstones in different hues and sizes are arranged in asymmetric pairs."
+    },
+    "locations": {
+      "ko": "인천 중구",
+      "ja": "仁川・中区",
+      "en": "Jung-gu, Incheon"
+    },
+    "portfolio": [
+      {
+        "name": {
+          "ko": "색의 조각 이어링",
+          "ja": "色のかけらのピアス",
+          "en": "Chromatic Pair"
+        },
+        "image": "assets/jewel-10.jpg"
+      }
+    ],
+    "verifiedAt": null,
+    "specSheetUrl": null,
+    "demo": true
+  }
 ];
-
-const copy = {
-  showroom:['한국 주얼리 소싱 쇼룸','Korean Jewelry Sourcing Showroom','韓国ジュエリーのソーシングショールーム'],
-  landingIntro:['한국의 주얼리 공방과 독립 브랜드를 한곳에서 만나보세요. 주문제작부터 도매 소싱까지, 프로젝트에 맞는 파트너를 찾을 수 있습니다.','Discover Korean jewelry ateliers and independent brands. Find a partner for bespoke production or source a collection for your store.','韓国のジュエリー工房と独立系ブランドが集うショールーム。オーダーメイドから卸仕入れまで、目的に合うパートナーが見つかります。'],
-  landingAtelier:['공방','Atelier','工房'],
-  landingBrands:['브랜드','Brands','ブランド'],
-  atelierOffer:['주문제작 · OEM/ODM 문의','Bespoke · OEM/ODM inquiries','オーダーメイド・OEM/ODMのご相談'],
-  brandOffer:['개성 있는 디자인 · 도매 소싱','Distinctive design · Wholesale sourcing','個性あるデザイン・卸仕入れ'],
-  landingInquiry:['조건에 맞는 업체를 찾고 싶다면?','Looking for a partner that fits your brief?','条件に合うパートナーをお探しですか？'],
-  finder:['조건으로 소싱하기','Find a sourcing partner','条件で仕入れ先を探す'],
-  finderIntro:['제작 방식과 품목을 고르고 K-PASS 조건을 비교해 보세요.','Choose a sourcing route and item, then compare K-PASS terms.','仕入れ方法と品目を選び、K-PASSの条件を比較できます。'],
-  finderMode:['어떤 소싱을 원하시나요?','How would you like to source?','ご希望の仕入れ方法は？'],
-  finderOem:['OEM·ODM 제작','OEM / ODM production','OEM・ODM製作'],
-  finderOemIntro:['내 디자인으로 제작하거나 공방과 함께 디자인을 개발합니다.','Have your design made or develop it with an atelier.','ご自身のデザインを製作するか、工房と一緒にデザインを開発します。'],
-  finderDesign:['기존 디자인 선택','Choose an existing design','既存デザインから選ぶ'],
-  finderDesignIntro:['브랜드의 기존 컬렉션에서 도매로 소싱할 제품을 고릅니다.','Select wholesale pieces from existing brand collections.','既存のブランドコレクションから卸仕入れの商品を選びます。'],
-  finderCategory:['어떤 품목을 찾으시나요?','What are you looking for?','お探しの品目は？'],
-  rings:['반지','Rings','リング'],
-  earrings:['귀걸이','Earrings','ピアス・イヤリング'],
-  bracelets:['팔찌','Bracelets','ブレスレット'],
-  necklaces:['목걸이','Necklaces','ネックレス'],
-  finderTerms:['납기와 거래 조건','Delivery and order terms','納期と取引条件'],
-  finderOptional:['조건은 비워둘 수 있습니다. 예상 납기일은 한국 시간 기준 오늘에 K-PASS 제작 기간을 더해 계산하며, 운송 기간은 별도입니다.','All filters are optional. Estimated dates add the K-PASS lead time to today in Korea. Shipping time is separate.','条件は任意です。韓国時間の今日にK-PASSの制作期間を加えて納期を算出します。配送期間は別途です。'],
-  due:['희망 납기일','Requested delivery date','希望納期'],
-  estimatedDue:['예상 제작 완료일','Estimated ready date','制作完了予定日'],
-  unitPrice:['예상 개당 단가 (KRW)','Indicative unit price (KRW)','参考単価（KRW）'],
-  unitMin:['최저 단가 (KRW)','Minimum unit price (KRW)','最低単価（KRW）'],
-  unitMax:['최고 단가 (KRW)','Maximum unit price (KRW)','最高単価（KRW）'],
-  quantity:['주문 예정 수량','Planned order quantity','予定発注数'],
-  quantityHint:['최소 주문 수량이 입력한 수량 이하인 업체를 찾습니다.','Shows partners whose minimum order fits your quantity.','最低発注数が入力した数量以下の取引先を表示します。'],
-  finderSearch:['조건에 맞는 업체 보기','Show matches','条件に合う候補を見る'],
-  finderResults:['검색 결과','Search results','検索結果'],
-  finderEmpty:['이 조건을 모두 만족하는 업체가 없습니다. 납기일, 단가 또는 주문 수량을 조정해 보세요.','No partners meet all these filters. Try adjusting the date, price, or quantity.','すべての条件に合う取引先が見つかりません。納期、単価、数量を調整してください。'],
-  finderBack:['이전 단계','Previous step','前のステップ'],
-  finderRestart:['처음부터 다시','Start over','最初からやり直す'],
-  finderEdit:['조건 수정','Edit filters','条件を変更'],
-  finderPriceError:['최고 단가는 최저 단가보다 작을 수 없습니다.','The maximum price must be at least the minimum price.','最高単価は最低単価以上にしてください。'],
-  finderSample:['표시된 단가와 납기는 가상의 거래 조건입니다.','Prices and lead times are fictional examples.','表示の単価と納期は架空の取引例です。'],
-  playVideo:['배경 영상 재생','Play background video','背景動画を再生'],
-  pauseVideo:['배경 영상 일시정지','Pause background video','背景動画を一時停止'],
-  atelier:['공방','Atelier Directory','工房一覧'],
-  brands:['브랜드','Brand Directory','ブランド一覧'],
-  atelierIntro:['금속 세공부터 옻칠까지, 국내 공방의 제작 방식과 포트폴리오를 살펴보세요.','Explore Korean workshops, from metalsmithing to lacquer, and see how each maker works.','金属加工から漆塗りまで、韓国の工房の技法と制作実績をご覧ください。'],
-  brandsIntro:['국내 독립 주얼리 브랜드의 컬렉션을 살펴보고 도매 조건을 확인하세요.','Browse collections by independent Korean jewelry labels and find their wholesale terms.','韓国の独立系ジュエリーブランドのコレクションと卸取引条件をご覧ください。'],
-  edit:['에디터스 셀렉션','Editor’s Selection','エディターズセレクション'],
-  editIntro:['빛, 색, 표면의 질감을 기준으로 골라본 주얼리입니다. 테마별로 제품을 비교해보세요.','Jewelry selected for its play of light, color, and texture. Explore the pieces by theme.','光、色、質感で選んだジュエリーをテーマ別にご覧ください。'],
-  all:['전체','All','すべて'],
-  minimal:['미니멀 실루엣','Minimal Silhouettes','ミニマルな造形'],
-  organic:['자연의 질감','Organic Textures','自然の質感'],
-  color:['컬러 포인트','Color Accents','色のアクセント'],
-  about:['KJEWEL HOUSE 소개','About KJEWEL HOUSE','KJEWEL HOUSEについて'],
-  aboutIntro:['KJEWEL HOUSE는 국내 주얼리 제작자와 바이어의 만남을 위한 소싱 쇼룸을 제안합니다. K-EDIT에서는 제작 기술, 디자인, 거래 조건을 한곳에서 살펴볼 수 있습니다.','KJEWEL HOUSE presents a sourcing showroom for Korean jewelry makers and buyers. K-EDIT brings together craftsmanship, design, and trade information.','KJEWEL HOUSEは、韓国のジュエリー制作者とバイヤーをつなぐソーシングショールームを提案します。K-EDITでは制作技法、デザイン、取引条件をまとめて確認できます。'],
-  passIntro:['K-PASS는 소재, 생산지, 최소 주문 수량, 제작 기간, 예상 단가를 한눈에 보는 소싱 카드입니다. 공방과 브랜드 상세에서 예시를 열람할 수 있습니다.','K-PASS brings together materials, place of production, minimum order, lead time, and indicative price. See a sample on atelier and brand profiles.','K-PASSは素材、生産地、最低発注数、制作期間、参考単価をまとめた仕入れカードです。工房・ブランドの詳細でサンプルを閲覧できます。'],
-  portfolio:['제작 포트폴리오','Production Portfolio','制作ポートフォリオ'],
-  collection:['컬렉션 및 제품','Collection & Pieces','コレクションと商品'],
-  product:['제품 상세','Piece Details','商品詳細'],
-  material:['주요 소재','Materials','主な素材'],
-  region:['제작 지역','Made in','制作地域'],
-  lead:['제작 기간','Lead time','制作期間'],
-  moq:['최소 주문 수량','Minimum order','最低発注数'],
-  units:['개',' pieces','点'],
-  custom:['주문제작 문의','Bespoke inquiry','オーダーメイド相談'],
-  wholesale:['도매 거래 문의','Wholesale inquiry','卸取引の相談'],
-  sourcing:['소싱 문의','Sourcing inquiry','仕入れの相談'],
-  quote:['견적 문의','Quote request','見積もり依頼'],
-  sample:['샘플 문의','Sample request','サンプル依頼'],
-  pass:['K-PASS 열람','View K-PASS','K-PASSを閲覧'],
-  close:['닫기','Close','閉じる'],
-  demo:['이 쇼룸의 공방, 브랜드, 제품 및 거래 조건은 가상입니다.','The workshops, brands, pieces, and trade terms in this showroom are fictional.','掲載の工房、ブランド、商品、取引条件は架空です。'],
-  inquiry:['통합 문의','Sourcing Inquiries','総合お問い合わせ'],
-  inquiryIntro:['문의 유형과 관심 업체를 선택한 뒤 필요한 수량, 일정, 요청 사항을 작성하세요. 이 데모에서는 문의 내용을 파일로 내려받을 수 있습니다.','Choose a request type and maker, then describe your quantities, timing, and requirements. This demo lets you download a copy of your inquiry.','お問い合わせの種類と希望の工房・ブランドを選び、数量、時期、ご要望をご記入ください。このデモでは内容をファイルとして保存できます。'],
-  type:['문의 유형','Inquiry type','お問い合わせの種類'],
-  partner:['관심 공방 또는 브랜드','Workshop or brand','希望の工房・ブランド'],
-  undecided:['미정','Undecided','未定'],
-  message:['요청 사항','Project details','ご要望'],
-  download:['문의서 다운로드','Download inquiry','問い合わせ内容を保存'],
-  downloaded:['문의서를 다운로드했습니다.','Your inquiry has been downloaded.','お問い合わせ内容を保存しました。'],
-  language:['언어','Language','言語'],
-  returnHome:['홈으로 돌아가기','Back to home','ホームに戻る'],
-  missing:['페이지를 찾을 수 없습니다.','Page not found.','ページが見つかりません。']
-};
-
-// Each localized field follows Korean, English, Japanese order.
-const makers = [
-  ['gyeol','GYEOL STUDIO','atelier',1,['서울 종로','Jongno, Seoul','ソウル・鍾路'],['망치 자국을 살려 금속의 표면을 빚는 소량 제작 공방.','A small-batch workshop that builds metal surfaces around the marks of the hammer.','槌目を活かして金属の表情をつくる少量制作の工房。'],'organic',['결의 반지','Hammered Grain Ring','槌目のリング'],['은 925','Sterling silver','シルバー925'],2,4],
-  ['mun','MUN FORGE','atelier',2,['경기 수원','Suwon, Gyeonggi','京畿道・水原'],['단조와 산화 착색으로 어두운 색감의 은 장신구를 만듭니다.','Forging and oxidation give this workshop’s silver pieces their dark finish.','鍛造といぶし加工で深い色合いの銀装身具を制作します。'],'organic',['현무암 링','Basalt Ring','玄武岩リング'],['산화 처리 은 925','Oxidized sterling silver','いぶし仕上げのシルバー925'],2,5],
-  ['cheong','CHEONG ENAMEL','atelier',3,['대구 중구','Jung-gu, Daegu','大邱・中区'],['유리질 에나멜을 여러 번 구워 선명한 색을 완성합니다.','Layers of vitreous enamel are kiln-fired to achieve saturated color.','ガラス質の七宝釉薬を重ねて焼き、鮮やかな色を生み出します。'],'color',['청연 이어링','Cobalt Enamel Earrings','コバルト七宝のピアス'],['은 925, 칠보','Sterling silver, vitreous enamel','シルバー925、七宝'],4,6],
-  ['daram','DARAM OBJECTS','atelier',4,['전주 완산','Wansan, Jeonju','全州・完山'],['옥을 손으로 연마하고 은으로 테를 둘러 자연스러운 색과 결을 살립니다.','Hand-polished jade is framed in silver to reveal its natural color and grain.','手磨きした翡翠を銀の枠で包み、自然な色と模様を引き出します。'],'color',['옅은 숲 펜던트','Pale Forest Pendant','淡い森のペンダント'],['옥, 은 925','Jade, sterling silver','翡翠、シルバー925'],2,6],
-  ['sori','SORI METAL','atelier',5,['부산 영도','Yeongdo, Busan','釜山・影島'],['가는 금선을 꼬아 가볍고 유연한 형태의 장신구를 제작합니다.','Fine gold wire is twisted into light, fluid forms.','細い金線を撚り、軽やかでしなやかな形の装身具をつくります。'],'minimal',['흐름 링','Flow Ring','フローリング'],['14K 골드','14K gold','14金'],2,4],
-  ['eun','EUN FORM','brands',6,['서울 성동','Seongdong, Seoul','ソウル・城東'],['건축적인 비례와 무광 표면을 탐구하는 실버 주얼리 브랜드.','A silver jewelry label exploring architectural proportions and matte surfaces.','建築的なプロポーションとマットな質感を探求するシルバージュエリーブランド。'],'minimal',['아치 커프','Arc Cuff','アークカフ'],['은 925','Sterling silver','シルバー925'],12,4],
-  ['mulgyeol','MULGYEOL','brands',7,['제주 제주시','Jeju City','済州・済州市'],['담수진주가 지닌 서로 다른 형태를 그대로 드러냅니다.','Freshwater pearls are selected for individually expressive shapes.','一粒ずつ異なる淡水真珠の形をそのまま活かします。'],'organic',['잔물결 이어링','Ripple Pearl Earrings','さざ波のパールピアス'],['담수진주, 은 925','Freshwater pearl, sterling silver','淡水真珠、シルバー925'],10,5],
-  ['heuk','HEUK EDITIONS','brands',8,['광주 동구','Dong-gu, Gwangju','光州・東区'],['검은 원석과 은의 대비를 간결한 형태에 담습니다.','Black gemstones and silver meet in spare, graphic shapes.','黒い天然石と銀のコントラストを端正な形に落とし込みます。'],'minimal',['월식 시그넷','Eclipse Signet','月食のシグネットリング'],['오닉스, 은 925','Onyx, sterling silver','オニキス、シルバー925'],12,5],
-  ['noyul','NOYUL','brands',9,['서울 용산','Yongsan, Seoul','ソウル・龍山'],['일상에서 여러 길이로 겹쳐 착용하기 좋은 골드 주얼리를 선보입니다.','Warm-toned gold jewelry designed to layer at different lengths.','長さの異なる重ね着けが楽しめる、温かみのあるゴールドジュエリー。'],'minimal',['여운 네크리스','Afterglow Necklace','余韻のネックレス'],['14K 골드','14K gold','14金'],8,4],
-  ['boro','BORO STONES','brands',10,['인천 중구','Jung-gu, Incheon','仁川・中区'],['크기와 빛깔이 다른 원석을 비대칭으로 배열합니다.','Gemstones in different hues and sizes are arranged in asymmetric pairs.','色と大きさの異なる天然石を左右非対称に配します。'],'color',['색의 조각 이어링','Chromatic Pair','色のかけらのピアス'],['가넷, 토파즈, 은 925','Garnet, topaz, sterling silver','ガーネット、トパーズ、シルバー925'],10,6]
-].map(([id,name,group,image,region,bio,theme,piece,material,minimum,weeks]) =>
-  ({id,name,group,image,region,bio,theme,piece,material,minimum,weeks}));
-
-// Indicative KRW unit prices and supported categories for the fictional trade directory.
-const tradeOffers = {
-  gyeol: {categories:['rings','bracelets'], unitPrice:48000},
-  mun: {categories:['rings','bracelets'], unitPrice:62000},
-  cheong: {categories:['earrings','necklaces'], unitPrice:55000},
-  daram: {categories:['necklaces','earrings'], unitPrice:72000},
-  sori: {categories:['rings','bracelets','necklaces'], unitPrice:135000},
-  eun: {categories:['bracelets'], unitPrice:68000},
-  mulgyeol: {categories:['earrings'], unitPrice:42000},
-  heuk: {categories:['rings'], unitPrice:59000},
-  noyul: {categories:['necklaces'], unitPrice:128000},
-  boro: {categories:['earrings'], unitPrice:76000}
-};
