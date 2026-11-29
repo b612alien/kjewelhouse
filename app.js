@@ -15,6 +15,9 @@ const button = (path, label, primary = false) => `<a class="button${primary ? ' 
 const title = (label, heading, description = '') => `<div class="intro"><span class="eyebrow">${label}</span><h1>${heading}</h1>${description ? `<p>${description}</p>` : ''}</div>`;
 const inquiryTypes = ['sourcing', 'quote', 'sample', 'custom', 'wholesale'];
 const themes = ['all', 'minimal', 'organic', 'color'];
+const finderCategories = ['earrings','rings','bracelets','necklaces','all'];
+const finderFilters = ['due','unitMin','unitMax','quantity'];
+let finder = {step:1, filters:{}};
 const collections = {
   eun:['구조','Structure','構造'], mulgyeol:['물의 표면','Water Surface','水面'],
   heuk:['그림자','Shadow','影'], noyul:['늦은 빛','Late Light','遅い光'],
@@ -36,7 +39,7 @@ function home() {
     <video class="landing-video" aria-hidden="true" muted loop playsinline preload="none" poster="assets/landing-showroom.jpg" data-source="assets/landing-showroom.mp4"></video>
     <div class="landing-content"><div class="landing-heading"><h1 id="landing-title">KJEWEL HOUSE</h1><p>${t('landingIntro')}</p></div>
     <div class="landing-routes">${routes.map(([route,label,offer,image]) => `<a class="landing-card" href="#${route}"><img src="assets/${image}" alt="" width="640" height="640" fetchpriority="high"><span class="landing-card-copy"><span>${t(offer)}</span><strong>${t(label)}</strong></span><span class="landing-arrow" aria-hidden="true"></span></a>`).join('')}</div>
-    <a class="landing-inquiry" href="#inquiry"><span>${t('landingInquiry')}</span><span class="round-arrow" aria-hidden="true">→</span></a></div>
+    <a class="landing-inquiry" href="#finder"><span>${t('landingInquiry')}</span><span class="round-arrow" aria-hidden="true">→</span></a></div>
     <button class="video-toggle" type="button" hidden>${t('playVideo')}</button>
   </section>`;
 }
@@ -63,21 +66,87 @@ function directory(group) {
 function facts(maker, trade = false) {
   const duration = local([maker.weeks+'주',maker.weeks+' weeks',maker.weeks+'週間']);
   const fields = [['material',local(maker.material)],['region',local(maker.region)],['lead',duration]];
-  if (trade) fields.push(['moq',maker.minimum+t('units')]);
+  if (trade) fields.push(['moq',maker.minimum+t('units')],['unitPrice',tradePrice(maker)]);
   return `<dl class="facts">${fields.map(([key,value]) => `<div><dt>${t(key)}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
 }
 
-function detail(maker, piece) {
+function tradePrice(maker) {
+  return new Intl.NumberFormat(locale,{style:'currency',currency:'KRW'}).format(tradeOffers[maker.id].unitPrice);
+}
+
+function koreaToday(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+  const date = Object.fromEntries(parts.map(({type,value}) => [type,value]));
+  return `${date.year}-${date.month}-${date.day}`;
+}
+
+function readyDate(today, weeks) {
+  const date = new Date(today+'T00:00:00Z');
+  date.setUTCDate(date.getUTCDate()+weeks*7);
+  return date.toISOString().slice(0,10);
+}
+
+function findOffers(group, category, filters, today) {
+  return makers.filter(maker => {
+    const offer = tradeOffers[maker.id];
+    return maker.group === group
+      && (category === 'all' || offer.categories.includes(category))
+      && (!filters.due || readyDate(today,maker.weeks) <= filters.due)
+      && (!filters.unitMin || offer.unitPrice >= Number(filters.unitMin))
+      && (!filters.unitMax || offer.unitPrice <= Number(filters.unitMax))
+      && (!filters.quantity || maker.minimum <= Number(filters.quantity));
+  });
+}
+
+function finderResult(maker, today) {
+  const brand = maker.group === 'brands';
+  const base = maker.group+'/'+maker.id;
+  const date = new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeZone:'UTC'}).format(new Date(readyDate(today,maker.weeks)+'T00:00:00Z'));
+  return `<article class="finder-result">${card(maker,brand)}
+    <p class="finder-date"><strong>${t('estimatedDue')}</strong> <time datetime="${readyDate(today,maker.weeks)}">${date}</time></p>
+    ${facts(maker,true)}
+    <div class="actions">${button(base+'/pass',t('pass'))}${button('inquiry/'+(brand?'wholesale':'custom')+'/'+maker.id,t(brand?'wholesale':'custom'),true)}</div></article>`;
+}
+
+function finderPage() {
+  const {step,group,category,filters} = finder;
+  const today = koreaToday();
+  const back = `<button type="button" class="button" data-finder-back>${t('finderBack')}</button>`;
+  const routeLabel = group === 'atelier' ? 'finderOem' : 'finderDesign';
+  let area;
+  if (step === 1) {
+    area = `<h2>${t('finderMode')}</h2><div class="split finder-modes">
+      ${[['atelier','finderOem'],['brands','finderDesign']].map(([value,key]) => `<button type="button" class="finder-mode" data-finder-mode="${value}"><strong>${t(key)}</strong><span>${t(key+'Intro')}</span></button>`).join('')}</div>`;
+  } else if (step === 2) {
+    area = `<h2>${t('finderCategory')}</h2><div class="actions">${finderCategories.map(key => `<button type="button" class="button" data-finder-category="${key}">${t(key)}</button>`).join('')}</div><div class="actions">${back}</div>`;
+  } else if (step === 3) {
+    area = `<h2>${t('finderTerms')}</h2><p class="lede">${t('finderOptional')}</p><form class="form" id="finder-form">
+      <div class="split">
+        <label>${t('due')}<input type="date" name="due" min="${today}"></label>
+        <label>${t('quantity')}<input type="number" name="quantity" min="1" max="1000000" step="1" aria-describedby="finder-quantity-hint"><span class="finder-hint" id="finder-quantity-hint">${t('quantityHint')}</span></label>
+        <label>${t('unitMin')}<input type="number" name="unitMin" min="0" max="1000000000" step="1"></label>
+        <label>${t('unitMax')}<input type="number" name="unitMax" min="0" max="1000000000" step="1"></label>
+      </div><div class="actions">${back}<button class="button primary">${t('finderSearch')} →</button></div></form>`;
+  } else {
+    const results = findOffers(group,category,filters,today);
+    area = `<div class="heading"><h2>${t('finderResults')} (${results.length})</h2><div class="actions"><button type="button" class="button" data-finder-back>${t('finderEdit')}</button><button type="button" class="button" data-finder-restart>${t('finderRestart')}</button></div></div>
+      <p>${t('finderSample')}</p>${results.length ? `<div class="grid finder-results">${results.map(maker => finderResult(maker,today)).join('')}</div>` : `<p>${t('finderEmpty')}</p>`}`;
+  }
+  return `<div class="shell">${title('K-PASS',t('finder'),t('finderIntro'))}<section class="finder-stage section rule" tabindex="-1"><p class="eyebrow">${step <= 3 ? `${step} / 3` : t('finderResults')}${step > 1 ? ' · '+t(routeLabel) : ''}${step > 2 ? ' · '+t(category) : ''}</p>${area}</section></div>`;
+}
+
+function detail(maker, piece, showPass = false) {
   const isBrand = maker.group === 'brands';
   const type = isBrand ? 'wholesale' : 'custom';
   const base = `${maker.group}/${maker.id}`;
   const collection = isBrand ? local(collections[maker.id]) : t('portfolio');
   const heading = piece ? local(maker.piece) : maker.name;
+  if (showPass) return `<div class="shell section">${button('finder',t('finderResults'))}<div class="inset finder-pass">${title('K-PASS',maker.name)}${facts(maker,true)}<p>${t('finderSample')}</p><div class="actions">${button(base,t(maker.group))}${button('inquiry/'+type+'/'+maker.id,t(type),true)}</div></div></div>`;
   return `<div class="shell section rule"><div class="breadcrumbs"><a class="plain" href="#${maker.group}">${t(maker.group)}</a>${piece ? ` / <a class="plain" href="#${base}">${maker.name}</a>` : ''}</div>
     <div class="split detail">${photo(maker.id === 'gyeol' && piece ? 11 : maker.image,piece ? heading : '',true)}<div><span class="eyebrow">${piece ? t('product') : local(maker.region)}</span><h1>${heading}</h1>
-    <p>${piece ? collection+' · '+maker.name : local(maker.bio)}</p>${facts(maker,piece && isBrand)}
-    <div class="actions">${button('inquiry/'+type+'/'+maker.id,t(type),true)}${piece ? button('inquiry/sample/'+maker.id,t('sample')) : ''}${isBrand && !piece ? `<button type="button" class="button" id="show-pass">${t('pass')} ↗</button>` : ''}</div></div></div>
-    ${isBrand && !piece ? `<dialog id="pass" class="inset"><span class="eyebrow">${maker.name}</span><h2>K-PASS</h2>${facts(maker,true)}<p>${t('demo')}</p><form method="dialog"><button class="button">${t('close')}</button></form></dialog>` : ''}
+    <p>${piece ? collection+' · '+maker.name : local(maker.bio)}</p>${facts(maker,piece)}
+    <div class="actions">${button('inquiry/'+type+'/'+maker.id,t(type),true)}${piece ? button('inquiry/sample/'+maker.id,t('sample')) : `<button type="button" class="button" id="show-pass">${t('pass')} ↗</button>`}</div></div></div>
+    ${!piece ? `<dialog id="pass" class="inset" aria-label="K-PASS"><span class="eyebrow">${maker.name}</span><h2>K-PASS</h2>${facts(maker,true)}<p>${t('finderSample')}</p><form method="dialog"><button class="button">${t('close')}</button></form></dialog>` : ''}
     ${piece ? '' : `<section class="section"><div class="heading"><div><span class="eyebrow">${isBrand ? t('collection') : 'ATELIER'}</span><h2>${collection}</h2></div></div><div class="grid">${card(maker,true)}</div></section>`}</div>`;
 }
 
@@ -112,17 +181,24 @@ function render(focus = false) {
     <select class="locale" aria-label="${t('language')}">${['한국어','English','日本語'].map((label,index) => `<option value="${languages[index]}" ${locale === languages[index] ? 'selected' : ''}>${label}</option>`).join('')}</select></div>`;
   footer.innerHTML = `<div class="shell foot"><a class="logo" href="#home">K-EDIT</a><p>${t('demo')}</p><a class="plain" href="#about">KJEWEL HOUSE ↗</a></div>`;
   footer.hidden = isEntry;
-  const pages = {home, atelier:() => directory('atelier'), brands:() => directory('brands'), edit:selection, about, inquiry:() => inquiry(draft.type ?? id,draft.maker ?? sub)};
+  const pages = {home, finder:finderPage, atelier:() => directory('atelier'), brands:() => directory('brands'), edit:selection, about, inquiry:() => inquiry(draft.type ?? id,draft.maker ?? sub)};
   const knownPage = Object.hasOwn(pages,page) && (!id || page === 'inquiry');
-  main.innerHTML = maker && (!sub || sub === 'piece') ? detail(maker,sub === 'piece') : knownPage ? pages[page]() : `<div class="shell section"><h1>${t('missing')}</h1><div class="actions">${button('home',t('returnHome'),true)}</div></div>`;
+  main.innerHTML = maker && (!sub || sub === 'piece' || sub === 'pass') ? detail(maker,sub === 'piece',sub === 'pass') : knownPage ? pages[page]() : `<div class="shell section"><h1>${t('missing')}</h1><div class="actions">${button('home',t('returnHome'),true)}</div></div>`;
   const form = main.querySelector('#inquiry-form');
   if (isEntry) setupLandingVideo(paused);
   if (form) form.elements.message.value = draft.message ?? '';
+  const finderForm = main.querySelector('#finder-form');
+  if (finderForm) finderFilters.forEach(key => { finderForm.elements[key].value = finder.filters[key] ?? ''; });
   if (filter) applyFilter(filter);
   if (focus) {
     main.focus({preventScroll:true});
     window.scrollTo(0,0);
   }
+}
+
+function renderFinderStep() {
+  render();
+  main.querySelector('.finder-stage').focus();
 }
 
 function applyFilter(theme) {
@@ -142,10 +218,35 @@ main.addEventListener('click', event => {
   const filter = event.target.closest('[data-filter]');
   if (filter) applyFilter(filter.dataset.filter);
   if (event.target.closest('#show-pass')) main.querySelector('#pass').showModal();
+  const mode = event.target.closest('[data-finder-mode]');
+  const category = event.target.closest('[data-finder-category]');
+  if (mode) finder = {...finder,group:mode.dataset.finderMode,step:2};
+  else if (category) finder = {...finder,category:category.dataset.finderCategory,step:3};
+  else if (event.target.closest('[data-finder-back]')) finder.step--;
+  else if (event.target.closest('[data-finder-restart]')) finder = {step:1,filters:{}};
+  else return;
+  renderFinderStep();
+});
+
+main.addEventListener('input', event => {
+  const form = event.target.form;
+  if (form?.id !== 'finder-form') return;
+  form.elements.unitMax.setCustomValidity('');
+  finder.filters = Object.fromEntries(new FormData(form));
 });
 
 main.addEventListener('submit', event => {
   const form = event.target;
+  if (form.id === 'finder-form') {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(form));
+    const invalid = values.unitMax !== '' && Number(values.unitMax) < Number(values.unitMin);
+    form.elements.unitMax.setCustomValidity(invalid ? t('finderPriceError') : '');
+    if (!form.reportValidity()) return;
+    finder = {...finder,filters:values,step:4};
+    renderFinderStep();
+    return;
+  }
   if (form.id !== 'inquiry-form') return;
   event.preventDefault();
   const values = new FormData(form);
