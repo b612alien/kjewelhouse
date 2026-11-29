@@ -31,11 +31,11 @@ function card(maker, piece = false) {
 }
 
 function home() {
-  const routes = [['atelier','landingAtelier','atelierOffer'],['brands','landingBrands','brandOffer']];
+  const routes = [['atelier','landingAtelier','atelierOffer','landing-atelier-profile.jpg'],['brands','landingBrands','brandOffer','landing-brands.jpg']];
   return `<section class="landing" aria-labelledby="landing-title">
-    <video class="landing-video" aria-hidden="true" muted loop playsinline preload="none" poster="assets/landing-background.jpg" data-source="assets/landing-background.mp4"></video>
+    <video class="landing-video" aria-hidden="true" muted loop playsinline preload="none" poster="assets/landing-showroom.jpg" data-source="assets/landing-showroom.mp4"></video>
     <div class="landing-content"><div class="landing-heading"><h1 id="landing-title">KJEWEL HOUSE</h1><p>${t('landingIntro')}</p></div>
-    <div class="landing-routes">${routes.map(([route,label,offer]) => `<a class="landing-card" href="#${route}"><img src="assets/landing-${route}.jpg" alt="" width="640" height="640" fetchpriority="high"><span class="landing-card-copy"><span>${t(offer)}</span><strong>${t(label)}</strong></span><span class="landing-arrow" aria-hidden="true"></span></a>`).join('')}</div>
+    <div class="landing-routes">${routes.map(([route,label,offer,image]) => `<a class="landing-card" href="#${route}"><img src="assets/${image}" alt="" width="640" height="640" fetchpriority="high"><span class="landing-card-copy"><span>${t(offer)}</span><strong>${t(label)}</strong></span><span class="landing-arrow" aria-hidden="true"></span></a>`).join('')}</div>
     <a class="landing-inquiry" href="#inquiry"><span>${t('landingInquiry')}</span><span class="round-arrow" aria-hidden="true">→</span></a></div>
     <button class="video-toggle" type="button" hidden>${t('playVideo')}</button>
   </section>`;
