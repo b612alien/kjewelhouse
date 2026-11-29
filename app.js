@@ -13,7 +13,7 @@ const landingCopy = {
   intro:['한국의 독립 주얼리 디자인과 제작 파트너를 만나는 B2B 쇼룸','韓国のジュエリーデザインと製作パートナーに出会うB2Bショールーム'],
   sourcing:['제품 소싱','ジュエリーの仕入れ'],
   sourcingDescription:['독창적인 디자인과 새로운 컬렉션을 만나보세요.','個性豊かなデザインと新しいコレクションをご覧ください。'],
-  production:['주문제작','OEM・ODM製作'],
+  production:['주문제작·OEM·ODM','受注製作・OEM・ODM'],
   productionDescription:['브랜드의 제품을 함께 개발할 제작 파트너를 찾아보세요.','オリジナル商品の開発・製作を支えるパートナーをお探しください。'],
   all:['전체 쇼룸 둘러보기','すべてのブランド・工房を見る'],
   match:['어떤 파트너가 필요하신가요?','どのようなパートナーをお探しですか？'],
@@ -22,7 +22,7 @@ const landingCopy = {
 const landingEnglish = {
   intro:'A B2B showroom for independent Korean jewelry and production partners',
   sourcing:'Product Sourcing', sourcingDescription:'Discover distinctive designs and new collections.',
-  production:'Custom Production', productionDescription:'Find a production partner to develop jewelry for your brand.',
+  production:'Custom Production · OEM · ODM', productionDescription:'Find a production partner to develop jewelry for your brand.',
   all:'Explore the Full Showroom', match:'What kind of partner do you need?',
   matchDescription:'Find suppliers that fit your trade requirements.'
 };
@@ -77,9 +77,10 @@ languageControl.addEventListener('change', () => {
 
 const copy = {
   showroom:['전체 쇼룸','ショールーム一覧'], wholesale:['제품 소싱','ジュエリーの仕入れ'],
-  production:['주문제작','OEM・ODM製作'], trade:['거래 유형','取引形態'],
+  production:['주문제작·OEM·ODM','受注製作・OEM・ODM'], trade:['거래 유형','取引形態'],
   wholesaleService:['완제품 도매','完成品の卸売'], oem:['OEM','OEM'], odm:['ODM','ODM'],
-  mat:['소재','素材'], category:['제품 종류','製品カテゴリ'], maxMOQ:['최대 최소 주문 수량','MOQ上限'],
+  mat:['소재','素材'], category:['제품 종류','製品カテゴリ'], moqRange:['업체 최소 주문 수량(MOQ) 범위','最低発注数（MOQ）の範囲'],
+  minMOQ:['하한','下限'], maxMOQ:['상한','上限'], moqError:['상한은 하한 이상이어야 합니다.','上限は下限以上にしてください。'],
   search:['업체명·소재·서비스 검색','取引先名・素材・サービスを検索'], apply:['검색','検索'], reset:['초기화','リセット'],
   any:['전체','すべて'], results:['검색 결과','検索結果'], none:['조건에 맞는 업체가 없습니다. 필터를 조정해 보세요.','条件に合う取引先が見つかりません。条件を変更してお試しください。'],
   demo:['가상 업체 · 데모 데이터','架空の取引先・デモデータ'], directoryNote:['업체의 소재, 품목, 거래 조건을 비교할 수 있습니다.','素材、製品カテゴリ、取引条件を比較できます。'],
@@ -108,9 +109,10 @@ const copy = {
   notFound:['페이지를 찾을 수 없습니다.','ページが見つかりません。']
 };
 const english = {
-  showroom:'Full Showroom', wholesale:'Product Sourcing', production:'Custom Production',
+  showroom:'Full Showroom', wholesale:'Product Sourcing', production:'Custom Production · OEM · ODM',
   trade:'Trade services', wholesaleService:'Finished Jewelry Wholesale', oem:'OEM', odm:'ODM',
-  mat:'Material', category:'Product category', maxMOQ:'Maximum acceptable MOQ',
+  mat:'Material', category:'Product category', moqRange:'Supplier minimum order quantity (MOQ)',
+  minMOQ:'Lower limit', maxMOQ:'Upper limit', moqError:'The upper limit must be at least the lower limit.',
   search:'Search suppliers, materials, or services', apply:'Search', reset:'Reset',
   any:'All', results:'Results', none:'No suppliers match these criteria. Try adjusting your filters.',
   demo:'Fictional supplier · Demo data', directoryNote:'Compare suppliers by material, product category, and trade terms.',
@@ -188,6 +190,7 @@ function listMatches(params) {
   const service = params.get('trade');
   const material = params.get('material');
   const category = params.get('category');
+  const minimum = Number(params.get('minMOQ'));
   const maximum = Number(params.get('maxMOQ'));
   const query = (params.get('q') ?? '').trim().normalize('NFKC').toLocaleLowerCase();
   return suppliers.filter(supplier => {
@@ -195,7 +198,10 @@ function listMatches(params) {
     const labels = key => [...copy[key],english[key]];
     const terms = [supplier.name, ...Object.values(supplier.descriptions), ...supplier.materials.flatMap(labels), ...supplier.services.flatMap(key => labels(serviceNames[key]))];
     return offered.length > 0
-      && (!(maximum > 0) || offered.some(key => Number.isFinite(moq(supplier,key)) && moq(supplier,key) <= maximum))
+      && (!(minimum > 0 || maximum > 0) || offered.some(key => {
+        const quantity = moq(supplier,key);
+        return Number.isFinite(quantity) && (!(minimum > 0) || quantity >= minimum) && (!(maximum > 0) || quantity <= maximum);
+      }))
       && (!materials.includes(material) || supplier.materials.includes(material))
       && (!categories.includes(category) || supplier.productCategories.includes(category))
       && (!query || terms.join(' ').normalize('NFKC').toLocaleLowerCase().includes(query));
@@ -219,7 +225,10 @@ function showroom(params) {
       <label>${t('search')}<input name="q" type="search" maxlength="120" value="${escapeHtml(params.get('q'))}"></label>
       ${select('trade','trade',routeServices(active),params.get('trade'),key => t(serviceNames[key]))}
       ${select('material','mat',materials,params.get('material'))}${select('category','category',categories,params.get('category'))}
-      <label>${t('maxMOQ')}<input type="number" name="maxMOQ" min="1" step="1" value="${escapeHtml(params.get('maxMOQ'))}"></label>
+      <fieldset class="moq-range"><legend>${t('moqRange')}</legend><div class="form-grid">
+        <label>${t('minMOQ')}<input type="number" name="minMOQ" min="1" step="1" value="${escapeHtml(params.get('minMOQ'))}"></label>
+        <label>${t('maxMOQ')}<input type="number" name="maxMOQ" min="1" step="1" value="${escapeHtml(params.get('maxMOQ'))}"></label>
+      </div></fieldset>
       <div class="actions"><button class="button primary">${t('apply')}</button><a class="button" href="${clear}">${t('reset')}</a></div>
     </form>
     <h2 class="results-title">${t('results')} (${results.length})</h2>
@@ -317,6 +326,15 @@ function renderPage() {
 }
 main.addEventListener('submit', event => {
   const form = event.target;
+  if (form.matches('.filters')) {
+    const {minMOQ,maxMOQ} = form.elements;
+    if (minMOQ.value && maxMOQ.value && maxMOQ.valueAsNumber < minMOQ.valueAsNumber) {
+      event.preventDefault();
+      maxMOQ.setCustomValidity(t('moqError'));
+      maxMOQ.reportValidity();
+    }
+    return;
+  }
   if (form.id !== 'match-form') return;
   event.preventDefault();
   saveMatch(form);
@@ -328,6 +346,9 @@ main.addEventListener('submit', event => {
   matching.preview = true;
   render();
   main.focus();
+});
+main.addEventListener('input', event => {
+  if (['minMOQ','maxMOQ'].includes(event.target.name)) event.target.form.elements.maxMOQ.setCustomValidity('');
 });
 main.addEventListener('change', event => {
   if (event.target.name === 'services') main.querySelector('#service-error').textContent = '';
