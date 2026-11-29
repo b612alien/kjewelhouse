@@ -31,10 +31,29 @@ function card(maker, piece = false) {
 }
 
 function home() {
-  return `<div class="shell"><section class="hero"><div class="hero-copy">
-    <span class="eyebrow">${t('showroom')}</span><h1>${t('pathways')}</h1>
-    <div class="entry-choices">${button('atelier',t('atelierGo'),true)}${button('brands',t('brandsGo'),true)}</div></div>
-    ${photo(0,local(['석회암 위 은과 진주 팔찌','A silver and pearl bracelet on limestone','石灰岩の上の銀と真珠のバングル']),true)}</section></div>`;
+  const routes = [['atelier','landingAtelier','atelierOffer'],['brands','landingBrands','brandOffer']];
+  return `<section class="landing" aria-labelledby="landing-title">
+    <video class="landing-video" aria-hidden="true" muted loop playsinline preload="none" poster="assets/landing-background.jpg" data-source="assets/landing-background.mp4"></video>
+    <div class="landing-content"><div class="landing-heading"><h1 id="landing-title">KJEWEL HOUSE</h1><p>${t('landingIntro')}</p></div>
+    <div class="landing-routes">${routes.map(([route,label,offer]) => `<a class="landing-card" href="#${route}"><img src="assets/landing-${route}.jpg" alt="" width="640" height="640" fetchpriority="high"><span class="landing-card-copy"><span>${t(offer)}</span><strong>${t(label)}</strong></span><span class="landing-arrow" aria-hidden="true"></span></a>`).join('')}</div>
+    <a class="landing-inquiry" href="#inquiry"><span>${t('landingInquiry')}</span><span class="round-arrow" aria-hidden="true">→</span></a></div>
+    <button class="video-toggle" type="button" hidden>${t('playVideo')}</button>
+  </section>`;
+}
+
+function setupLandingVideo(paused) {
+  const video = main.querySelector('.landing-video');
+  if (!video) return;
+  const toggle = main.querySelector('.video-toggle');
+  const play = () => {
+    if (!video.getAttribute('src')) video.src = video.dataset.source;
+    video.play().catch(() => { toggle.textContent = t('playVideo'); });
+  };
+  video.addEventListener('play', () => { toggle.textContent = t('pauseVideo'); });
+  video.addEventListener('pause', () => { toggle.textContent = t('playVideo'); });
+  toggle.addEventListener('click', () => { if (video.paused) play(); else video.pause(); });
+  toggle.hidden = false;
+  if (!paused && !matchMedia('(prefers-reduced-motion: reduce)').matches) play();
 }
 
 function directory(group) {
@@ -82,10 +101,12 @@ function render(focus = false) {
   const [page = 'home', id, sub] = location.hash.slice(1).split('/').filter(Boolean);
   const maker = makers.find(entry => entry.group === page && entry.id === id);
   const isEntry = page === 'home' && !id;
+  const paused = !focus && main.querySelector('.landing-video')?.paused;
   const oldForm = main.querySelector('form#inquiry-form');
   const draft = !focus && oldForm ? Object.fromEntries(new FormData(oldForm)) : {};
   const filter = !focus && main.querySelector('[data-filter][aria-pressed="true"]')?.dataset.filter;
   document.documentElement.lang = locale;
+  document.body.classList.toggle('is-entry',isEntry);
   document.title = `K-EDIT — ${maker?.name ?? t('showroom')}`;
   header.innerHTML = `<div class="shell bar">${isEntry ? '<span class="logo">K-EDIT</span>' : `<a class="logo" href="#home" aria-label="K-EDIT Home">K-EDIT</a><nav class="nav" aria-label="K-EDIT">${nav.map(([key,...labels]) => `<a href="#${key}" ${page === key ? 'aria-current="page"' : ''}>${local(labels)}</a>`).join('')}</nav>`}
     <select class="locale" aria-label="${t('language')}">${['한국어','English','日本語'].map((label,index) => `<option value="${languages[index]}" ${locale === languages[index] ? 'selected' : ''}>${label}</option>`).join('')}</select></div>`;
@@ -95,6 +116,7 @@ function render(focus = false) {
   const knownPage = Object.hasOwn(pages,page) && (!id || page === 'inquiry');
   main.innerHTML = maker && (!sub || sub === 'piece') ? detail(maker,sub === 'piece') : knownPage ? pages[page]() : `<div class="shell section"><h1>${t('missing')}</h1><div class="actions">${button('home',t('returnHome'),true)}</div></div>`;
   const form = main.querySelector('#inquiry-form');
+  if (isEntry) setupLandingVideo(paused);
   if (form) form.elements.message.value = draft.message ?? '';
   if (filter) applyFilter(filter);
   if (focus) {
