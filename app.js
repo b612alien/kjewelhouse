@@ -37,11 +37,11 @@ function home() {
     ['production','OEM / ODM','production','oem-odm.jpg']
   ];
   return `<div class="shell landing">
-    <div class="landing-intro"><h1>KJEWEL HOUSE</h1><p>${landing('intro')}</p></div>
+    <div class="landing-intro"><h1 lang="en">KJEWEL HOUSE</h1><p>${landing('intro')}</p></div>
     <div class="landing-cards">${routes.map(([service, label, key, image]) => `
       <a class="landing-card" href="/showroom?service=${service}">
         <img src="${siteBase}images/${image}" alt="" width="625" height="500" fetchpriority="high">
-        <div class="landing-card-body"><div><span class="kicker">${label}</span><h2>${landing(key)}</h2><p>${landing(key+'Description')}</p></div>${arrow}</div>
+        <div class="landing-card-body"><div><span class="kicker" lang="en">${label}</span><h2>${landing(key)}</h2><p>${landing(key+'Description')}</p></div>${arrow}</div>
       </a>`).join('')}</div>
     <div class="landing-all"><a class="button" href="/showroom">${landing('all')}${arrow}</a></div>
     <a class="landing-match" href="/matching"><div><h2>${landing('match')}</h2><p>${landing('matchDescription')}</p></div>${arrow}</a>
@@ -56,6 +56,7 @@ function updateLanguage() {
 
 function render() {
   updateLanguage();
+  document.body.classList.toggle('landing-view',location.pathname === siteBase || location.pathname === siteBase.slice(0,-1));
   main.innerHTML = renderPage();
   if (siteBase !== '/') {
     for (const element of document.querySelectorAll('a[href^="/"],form[action^="/"]')) {
@@ -106,7 +107,15 @@ const copy = {
   optional:['선택 사항','任意'], preferred:['관심 업체','関心のある取引先'],
   availableServices:['조건에 맞는 거래 방식','条件に合う取引形態'],
   matchNote:['희망 납기는 오늘부터 제작 완료까지의 기간으로 비교합니다. 배송 기간은 별도이며, 납기나 수량 조건을 확인할 수 없는 업체는 해당 필터의 결과에서 제외합니다.','希望納期は本日から製作完了までの日数で比較します。配送期間は別です。納期や発注数の条件が不明な取引先は該当する絞り込み結果から除外します。'],
-  notFound:['페이지를 찾을 수 없습니다.','ページが見つかりません。']
+  notFound:['페이지를 찾을 수 없습니다.','ページが見つかりません。'],
+  editorial:['주얼리 셀렉션','ジュエリーセレクション'],
+  editorialIntro:['한국의 독립 브랜드와 공방에서 고른 주얼리를 소재와 형태별로 살펴보세요.','韓国の独立系ブランドと工房から選んだジュエリーを、素材やフォルムからご覧ください。'],
+  spotlight:['실버의 형태','シルバーの造形'],
+  spotlightText:['은을 넓게 펼친 면과 간결한 곡선. EUN FORM의 아치 커프에서 무광 실버의 질감을 살펴보세요.','広い銀の面とすっきりとした曲線。EUN FORMのアークカフで、マットなシルバーの質感をご覧ください。'],
+  explorePiece:['제품과 업체 보기','作品と取引先を見る'],
+  selection:['제품 셀렉션','作品セレクション'],
+  editByStyle:['스타일별로 보기','スタイルから探す'],
+  filterProducts:['검색 및 거래 조건','検索と取引条件']
 };
 const english = {
   showroom:'Full Showroom', wholesale:'Product Sourcing', production:'Custom Production · OEM · ODM',
@@ -135,13 +144,22 @@ const english = {
   chooseService:'Select at least one trade service.', optional:'Optional', preferred:'Supplier of Interest',
   availableServices:'Trade Services That Match',
   matchNote:'Lead times are calculated from today to production completion. Shipping is separate. Suppliers with unknown lead times or minimum orders are excluded when the corresponding filter is used.',
-  notFound:'Page Not Found'
+  notFound:'Page Not Found',
+  editorial:'Jewelry Selection',
+  editorialIntro:'Explore pieces from independent Korean brands and ateliers by material and form.',
+  spotlight:'Silver in Form',
+  spotlightText:'A broad plane of silver and a simple arc. Explore the matte finish of EUN FORM’s Arc Cuff.',
+  explorePiece:'Explore the Piece and Maker',
+  selection:'Selected Pieces',
+  editByStyle:'Browse by Style',
+  filterProducts:'Search and Trade Filters'
 };
 const t = key => language === 'en' ? english[key] : local(copy[key]);
 const translate = values => values?.[language] ?? values?.ja ?? values?.ko ?? '';
 const serviceNames = {wholesale:'wholesaleService', oem:'oem', odm:'odm'};
 const materials = ['silver','14k','18k','other'];
 const categories = ['earrings','rings','bracelets','necklaces'];
+const editorialStyles = ['minimal','organic','color'];
 const serviceKeys = Object.keys(serviceNames);
 const matching = {values:{services:[]}, preview:false};
 
@@ -190,6 +208,7 @@ function listMatches(params) {
   const service = params.get('trade');
   const material = params.get('material');
   const category = params.get('category');
+  const style = params.get('style');
   const minimum = Number(params.get('minMOQ'));
   const maximum = Number(params.get('maxMOQ'));
   const query = (params.get('q') ?? '').trim().normalize('NFKC').toLocaleLowerCase();
@@ -204,8 +223,33 @@ function listMatches(params) {
       }))
       && (!materials.includes(material) || supplier.materials.includes(material))
       && (!categories.includes(category) || supplier.productCategories.includes(category))
+      && (!editorialStyles.includes(style) || supplier.styles?.includes(style))
       && (!query || terms.join(' ').normalize('NFKC').toLocaleLowerCase().includes(query));
   });
+}
+function editorialCard(supplier, piece) {
+  return `<article class="edit-piece"><a href="${supplierPath(supplier)}#portfolio">
+    <div class="edit-piece-image">${image(piece.image)}</div>
+    <div class="edit-piece-caption"><div><h3>${escapeHtml(translate(piece.name))}</h3>
+    <p>${escapeHtml(supplier.name)} · ${supplier.materials.map(t).join(' / ')}</p></div>${arrow}</div>
+    <p class="edit-piece-demo">${supplier.demo ? t('demo') : ''}</p></a></article>`;
+}
+function editorialSpotlight() {
+  const supplier = suppliers.find(entry => entry.id === 'eun');
+  const piece = supplier?.portfolio?.[0];
+  if (!piece) return '';
+  return `<section class="edit-spotlight"><a class="edit-spotlight-image" href="${supplierPath(supplier)}#portfolio" aria-label="${escapeHtml(translate(piece.name))}">${image(piece.image)}</a>
+    <div class="edit-spotlight-copy"><p class="kicker">${escapeHtml(supplier.name)}</p><h2>${t('spotlight')}</h2>
+    <p>${t('spotlightText')}</p>${link(supplierPath(supplier)+'#portfolio',t('explorePiece'))}</div></section>`;
+}
+function styleLinks(params, style) {
+  return `<nav class="tabs edit-themes" aria-label="${t('editByStyle')}">${['',...editorialStyles].map(key => {
+    const next = new URLSearchParams(params);
+    if (key) next.set('style',key); else next.delete('style');
+    for (const [name,value] of next) if (!value) next.delete(name);
+    const query = next.toString();
+    return `<a class="button" href="/showroom${query?'?'+escapeHtml(query):''}#selection" ${key===style?'aria-current="page"':''}>${t(key||'any')}</a>`;
+  }).join('')}</nav>`;
 }
 function options(values, selected, labels = key => t(key)) {
   return values.map(value => `<option value="${value}"${value === selected ? ' selected' : ''}>${labels(value)}</option>`).join('');
@@ -218,9 +262,11 @@ function showroom(params) {
   const active = ['wholesale','production'].includes(route) ? route : '';
   const results = listMatches(params);
   const clear = '/showroom'+(active ? '?service='+active : '');
-  return `<div class="shell page">${heading(t(active || 'showroom'),t('directoryNote'))}
-    <nav class="tabs" aria-label="${t('trade')}">${[['','showroom'],['wholesale','wholesale'],['production','production']].map(([value,key]) => `<a class="button" href="/showroom${value ? '?service='+value : ''}" ${value === active ? 'aria-current="page"' : ''}>${t(key)}</a>`).join('')}</nav>
-    <form class="filters panel" action="/showroom" method="get">
+  const style = editorialStyles.includes(params.get('style')) ? params.get('style') : '';
+  const filtered = ['trade','material','category','minMOQ','maxMOQ','q'].some(key => params.get(key));
+  const pieces = active ? [] : results.flatMap(supplier => (supplier.portfolio ?? []).map(piece => ({supplier,piece})));
+  const filters = `<form class="filters panel" action="/showroom" method="get">
+      ${style ? `<input type="hidden" name="style" value="${style}">` : ''}
       ${active ? `<input type="hidden" name="service" value="${active}">` : ''}
       <label>${t('search')}<input name="q" type="search" maxlength="120" value="${escapeHtml(params.get('q'))}"></label>
       ${select('trade','trade',routeServices(active),params.get('trade'),key => t(serviceNames[key]))}
@@ -230,9 +276,17 @@ function showroom(params) {
         <label>${t('maxMOQ')}<input type="number" name="maxMOQ" min="1" step="1" value="${escapeHtml(params.get('maxMOQ'))}"></label>
       </div></fieldset>
       <div class="actions"><button class="button primary">${t('apply')}</button><a class="button" href="${clear}">${t('reset')}</a></div>
-    </form>
+    </form>`;
+  return `<div class="shell page${active ? '' : ' edited-showroom'}">${heading(t(active || 'editorial'),t(active ? 'directoryNote' : 'editorialIntro'))}
+    <nav class="tabs" aria-label="${t('trade')}">${[['','showroom'],['wholesale','wholesale'],['production','production']].map(([value,key]) => `<a class="button" href="/showroom${value ? '?service='+value : ''}" ${value === active ? 'aria-current="page"' : ''}>${t(key)}</a>`).join('')}</nav>
+    ${active ? `${filters}
     <h2 class="results-title">${t('results')} (${results.length})</h2>
-    ${results.length ? `<div class="supplier-grid">${results.map(supplier => card(supplier)).join('')}</div>` : `<p class="panel muted">${t('none')}</p>`}</div>`;
+    ${results.length ? `<div class="supplier-grid">${results.map(supplier => card(supplier)).join('')}</div>` : `<p class="panel muted">${t('none')}</p>`}` :
+    `${!style && !filtered ? editorialSpotlight() : ''}
+    <section class="edit-selection" id="selection"><h2>${t('selection')} <span>(${pieces.length})</span></h2>
+    ${styleLinks(params,style)}
+    <details class="edit-filters" ${filtered ? 'open' : ''}><summary>${t('filterProducts')}</summary>${filters}</details>
+    ${pieces.length ? `<div class="edit-grid">${pieces.map(({supplier,piece})=>editorialCard(supplier,piece)).join('')}</div>` : `<p class="panel muted">${t('none')}</p>`}</section>`}</div>`;
 }
 function supplierDetail(supplier) {
   const canProduce = supplier.services.some(service => service !== 'wholesale');
@@ -255,7 +309,7 @@ function supplierDetail(supplier) {
     ${tags(supplier.services.map(service => t(serviceNames[service])))}
     <h2 class="results-title">${t('terms')}</h2><dl class="facts">${fields.map(([key,value]) => `<div><dt>${t(key)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>
     <div class="actions">${link('/matching?supplier='+encodeURIComponent(supplier.slug),t('contact'),true)}${safeSpec ? link(spec,t('spec')) : ''}</div></div></div>
-    ${supplier.portfolio?.length ? `<section class="portfolio"><h2>${t('catalog')}</h2><div class="supplier-grid">${supplier.portfolio.map(piece => `<figure>${image(piece.image)}<figcaption>${escapeHtml(translate(piece.name))}</figcaption></figure>`).join('')}</div></section>` : ''}</div>`;
+    ${supplier.portfolio?.length ? `<section class="portfolio" id="portfolio"><h2>${t('catalog')}</h2><div class="supplier-grid">${supplier.portfolio.map(piece => `<figure>${image(piece.image)}<figcaption>${escapeHtml(translate(piece.name))}</figcaption></figure>`).join('')}</div></section>` : ''}</div>`;
 }
 
 
@@ -360,3 +414,6 @@ main.addEventListener('click', event => {
   main.querySelector('[name=company]').focus();
 });
 render();
+if (location.hash === '#portfolio' || location.hash === '#selection') {
+  requestAnimationFrame(() => document.querySelector(location.hash)?.scrollIntoView());
+}
